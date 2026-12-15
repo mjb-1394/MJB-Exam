@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MJB Exam</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#20243a;font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,#101b38,#1769aa);color:white;padding:25px 18px;border-radius:0 0 25px 25px}
+h1{margin:0;font-size:26px}header p{margin:8px 0 0;color:#dcecff}
+main{padding:16px;max-width:720px;margin:auto}.card{background:white;border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 3px 14px #17255412}
+button,select,input{font:inherit}button{border:0;border-radius:12px;padding:12px 16px;background:#1769aa;color:white;cursor:pointer;margin:5px 0}
+button.secondary{background:#e8eef8;color:#18345b}button:disabled{opacity:.5}
+label{display:block;padding:10px;background:#f3f6fb;border-radius:10px;margin:8px 0}
+input[type=text]{width:100%;padding:12px;border:1px solid #ccd5e2;border-radius:10px;margin:8px 0}
+.small{color:#667085;font-size:13px}.question{font-weight:bold;font-size:18px;line-height:1.9}
+#result{font-size:20px;font-weight:bold;color:#1769aa}
+</style></head>
+<body>
+<header><h1>MJB Exam</h1><p>دستیار آزمون آموزگار | پایه چهارم دبستان</p></header>
+<main>
+<div class="card" id="home">
+<h2>خوش آمدید 🌷</h2>
+<p>آزمون موردنظر را انتخاب کنید. پاسخ‌ها روی همین گوشی ذخیره نمی‌شوند و آزمون به‌صورت محلی اجرا می‌شود.</p>
+<input id="student" type="text" placeholder="نام دانش‌آموز">
+<button onclick="start('f1')">ریاضی — فصل اول: اعداد و الگوها</button>
+<button onclick="start('f2')">ریاضی — فصل دوم: کسر</button>
+<button onclick="start('f3')">ریاضی — فصل سوم: ضرب و تقسیم</button>
+<button onclick="start('sp')">تمرین املا</button>
+<div class="small" id="history"></div>
+</div>
+<div class="card" id="quiz" hidden>
+<div class="small" id="progress"></div><div class="question" id="question"></div>
+<div id="choices"></div>
+<button onclick="next()" id="next">بعدی</button>
+<button class="secondary" onclick="goHome()">بازگشت</button>
+</div>
+<div class="card" id="done" hidden>
+<h2>نتیجه آزمون</h2><p id="result"></p><p id="details"></p>
+<button onclick="goHome()">بازگشت به صفحه اصلی</button>
+</div>
+<div class="card small">نسخهٔ آغازین MJB Exam — آزمون‌ها قابل گسترش و ویرایش هستند.</div>
+</main>
+<script>
+const tests={
+f1:{title:"فصل اول — اعداد و الگوها",q:[
+["عدد ۴۰۶٬۲۱۵ با حروف چگونه نوشته می‌شود؟",["چهارصد و شش هزار و دویست و پانزده","چهل هزار و ششصد و پانزده","چهارصد و شانزده هزار"],0],
+["ارزش مکانی رقم ۷ در ۳۷۲٬۵۴۰ چیست؟",["۷۰۰","۷٬۰۰۰","۷۰٬۰۰۰"],2],
+["الگو را ادامه دهید: ۵، ۱۰، ۲۰، ۴۰، ...",["۴۵","۶۰","۸۰"],2],
+["کدام عدد بزرگ‌تر است؟",["۳۵۶٬۸۰۰","۳۵۸٬۶۰۰","برابرند"],1],
+["عدد ۲۴۵٬۶۳۱ به صورت گسترده کدام است؟",["۲۰۰٬۰۰۰+۴۰٬۰۰۰+۵٬۰۰۰+۶۰۰+۳۰+۱","۲۴۰٬۰۰۰+۵۰۰+۶۰+۱","۲۰۰٬۰۰۰+۴۵٬۰۰۰+۶۳۱"],0]]},
+f2:{title:"فصل دوم — کسر",q:[
+["۳ قسمت از ۸ قسمت مساوی رنگ شده است. کسر آن چیست؟",["۳/۸","۸/۳","۳/۵"],0],
+["کدام کسر بزرگ‌تر است؟",["۲/۴","۳/۴","برابرند"],1],
+["حاصل ۲/۷ + ۳/۷ چیست؟",["۵/۱۴","۵/۷","۱/۷"],1],
+["حاصل ۶/۹ − ۲/۹ چیست؟",["۴/۹","۴/۱۸","۸/۹"],0],
+["از کیکی ۸ قسمتی، ۵ قسمت خورده شده است. چه کسری باقی مانده؟",["۵/۸","۳/۸","۲/۸"],1]]},
+f3:{title:"فصل سوم — ضرب و تقسیم",q:[
+["حاصل ۳۲۴ × ۶ چیست؟",["۱۹۴۴","۱۹۳۴","۱۸۴۴"],0],
+["حاصل ۸۴۰ ÷ ۷ چیست؟",["۱۲","۱۲۰","۱۰۲"],1],
+["حاصل ۲۵ × ۱۴ چیست؟",["۳۰۰","۳۵۰","۳۷۵"],1],
+["در ۱۲ کلاس، هر کلاس ۲۸ دانش‌آموز دارد. چند دانش‌آموز هستند؟",["۳۲۶","۳۳۶","۳۴۶"],1]]},
+sp:{title:"تمرین املا — مرتب‌سازی حروف",q:[
+["حروف «ا ـ س ـ ق ـ ی ـ ن ـ و ـ ا» چه کلمه‌ای می‌سازند؟",["اقیانوس","آسمان","اوقات"],0],
+["حروف «ت ـ ق ـ ی ـ ر ـ ح» چه کلمه‌ای می‌سازند؟",["تحقیق","تحقیر","حقیقت"],1],
+["حروف «ا ـ ر ـ غ ـ م ـ ن ـ ا» چه کلمه‌ای می‌سازند؟",["ارغوان","ارمغان","آرمان"],1],
+["حروف «ط ـ ی ـ ع ـ ت ـ ب» چه کلمه‌ای می‌سازند؟",["طبیعت","طبیب","طاعت"],0]]}
+};
+let current=[],idx=0,score=0,selected=null,title="";
+function start(id){current=tests[id].q;title=tests[id].title;idx=0;score=0;document.getElementById('home').hidden=true;document.getElementById('done').hidden=true;document.getElementById('quiz').hidden=false;render()}
+function render(){selected=null;document.getElementById('progress').textContent=title+" — سؤال "+(idx+1)+" از "+current.length;document.getElementById('question').textContent=current[idx][0];let box=document.getElementById('choices');box.innerHTML='';current[idx][1].forEach((v,i)=>{let l=document.createElement('label');let r=document.createElement('input');r.type='radio';r.name='answer';r.value=i;r.onchange=()=>selected=i;l.appendChild(r);l.append(' '+v);box.appendChild(l)});document.getElementById('next').textContent=idx===current.length-1?'پایان آزمون':'بعدی'}
+function next(){if(selected===null){alert('لطفاً یک پاسخ انتخاب کنید.');return}if(selected===current[idx][2])score++;idx++;if(idx<current.length)render();else finish()}
+function finish(){document.getElementById('quiz').hidden=true;document.getElementById('done').hidden=false;let name=document.getElementById('student').value.trim()||'دانش‌آموز';let pct=Math.round(score/current.length*100);document.getElementById('result').textContent=name+' عزیز، '+score+' پاسخ درست از '+current.length+' سؤال ('+pct+'٪)';document.getElementById('details').textContent='عنوان: '+title+' | نمرهٔ این آزمون: '+score+' از '+current.length}
+function goHome(){document.getElementById('quiz').hidden=true;document.getElementById('done').hidden=true;document.getElementById('home').hidden=false}
+</script></body></html>
